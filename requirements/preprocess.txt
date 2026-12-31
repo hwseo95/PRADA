@@ -1,0 +1,8 @@
+# Data preparation and R-peak preprocessing (separate environment).
+numpy==1.25.2
+scipy==1.15.3
+neurokit2==0.2.13
+scikit-learn==1.7.2
+pandas==2.3.3
+wfdb==4.3.1
+tqdm

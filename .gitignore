@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+/data/
+/checkpoints/
+/results/
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.log
+*.xlsx
+*.bak*
+.env
+.DS_Store

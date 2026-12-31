@@ -1,0 +1,6 @@
+# Python 3.11. Mantis only: mantis-tsfm needs huggingface-hub>=1.0, which conflicts with momentfm.
+torch==2.5.1
+numpy==2.4.6
+scikit-learn==1.9.0
+huggingface_hub==1.26.0
+mantis-tsfm==1.0.0
