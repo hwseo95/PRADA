@@ -1,11 +1,33 @@
-# PRADA
+# PRADA: Phase- and Rhythm-Aware Adaptation of Time Series Foundation Models for ECG
 
-Parameter-efficient adaptation of time-series foundation models (TSFMs) to ECG classification.
-The frozen encoder sees each record twice, as the raw signal and as an R-peak aligned beat sequence. A
-shared-bottleneck LoRA (common down-projection, one up-projection per view) adapts the encoder, and a small gate
-driven by rhythm statistics (RR-interval variability, heart rate) mixes the two predictions per class.
+PRADA is a parameter-efficient framework that adapts pretrained **general-purpose** time series foundation models
+(TSFMs) to ECG, without ECG-specific re-pretraining, by jointly preserving phase-consistent cardiac morphology and
+native inter-beat timing.
 
-Backbones: MOMENT, Mantis.
+## Why
+
+ECG carries two complementary kinds of information: the morphology of the P-QRS-T complex within a beat, and the
+timing between beats. General-purpose TSFMs cut a signal into patches whose boundaries ignore cardiac phase, so the
+same beat morphology can be represented differently depending on where it falls on the patch grid. Aligning beats
+fixes this but discards their original spacing. PRADA keeps both views.
+
+## Method
+
+1. **Phase-locked encoding.** R-peaks are detected (NeuroKit2), a window of 200 ms before and 400 ms after each
+   peak is cut, and 12 beats are concatenated (cyclically repeated if fewer are found).
+2. **Shared-bottleneck LoRA.** The frozen TSFM encodes the original and the beat-aligned ECG. In the query and value
+   projections, both share one low-rank down-projection and each has its own up-projection (r = 8, alpha = 16).
+3. **Rhythm-conditional gating.** A small MLP maps the rhythm vector [CV(RR), heart rate] to a correction of
+   class-wise mixing weights, which combine the logits of the two views for each record and class.
+
+The paper evaluates four backbones (MOMENT, LPTM, Mantis, SymTime) on seven diagnostic tasks from PTB-XL,
+Chapman-Shaoxing-Ningbo, CPSC2018 and PhysioNet2017, and reports that PRADA improves on linear probing in 27 of 28
+backbone-task combinations.
+
+## This repository
+
+It currently contains the code for the **MOMENT** and **Mantis** backbones: data preparation, preprocessing, PRADA
+training and evaluation, and the linear-probing baseline. LPTM and SymTime are not included yet.
 
 **Status.** Checked on the PTB-XL `form` task (seed 0) only. Mantis: PRADA training and evaluation. MOMENT: the
 LoRA gradient test and evaluation of a previously trained checkpoint; a full training run with this code has not
@@ -84,3 +106,17 @@ python -m tests.check_lora_grads --models moment
 ```
 
 Training also stops with an error if any LoRA tensor is unchanged at the end.
+
+## Citation
+
+A preliminary version of this work was reported at a workshop:
+
+```bibtex
+@inproceedings{seo2026prada,
+  title     = {{PRADA}: Phase-Rhythm Adaptation of Time Series Foundation Models for {ECG}},
+  author    = {Seo, Hyunwoo and Lim, Chiehyeon},
+  booktitle = {NeurIPS 2026 Workshop on Foundation Models for the Brain and Body},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=XOvjHl8XIm}
+}
+```
