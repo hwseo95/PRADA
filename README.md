@@ -7,9 +7,10 @@ driven by rhythm statistics (RR-interval variability, heart rate) mixes the two 
 
 Backbones: MOMENT, Mantis.
 
-**Status.** Training and evaluation have been run on the PTB-XL `form` task (seed 0) only. The data preparation
-scripts reproduce the arrays used in our experiments; training on the other datasets has not been re-run with
-this code.
+**Status.** Checked on the PTB-XL `form` task (seed 0) only. Mantis: PRADA training and evaluation. MOMENT: the
+LoRA gradient test and evaluation of a previously trained checkpoint; a full training run with this code has not
+been completed yet. The data preparation scripts reproduce the arrays used in our experiments; training on the
+other datasets has not been re-run with this code.
 
 ## 1. Install
 
